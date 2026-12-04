@@ -1,0 +1,11 @@
+{
+  "name": "waiting-on-you",
+  "displayName": "Waiting on you",
+  "version": "1.0.0",
+  "description": "One pinned page per claude.ai account where sessions post what they need from you (decisions, approvals, account steps) and you answer in place; with agent-mailbox, answering wakes the asking session",
+  "author": {
+    "name": "jpslav"
+  },
+  "license": "MIT",
+  "keywords": ["asks", "approvals", "multi-session", "artifacts"]
+}

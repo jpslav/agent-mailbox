@@ -11,6 +11,13 @@
       "description": "Send and receive messages between Claude Code sessions (yours and coworkers') through a NATS server",
       "category": "productivity",
       "tags": ["messaging", "multi-session", "nats"]
+    },
+    {
+      "name": "waiting-on-you",
+      "source": "./plugins/waiting-on-you",
+      "description": "A pinned page per claude.ai account where sessions post what they need from you and you answer in place; with agent-mailbox, answering wakes the asking session",
+      "category": "productivity",
+      "tags": ["asks", "approvals", "multi-session"]
     }
   ]
 }

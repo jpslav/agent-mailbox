@@ -1,0 +1,1448 @@
+<title>Waiting on you</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+/>
+<style>
+  /* Layout: one reading column, max 760px. Needs you (grouped by project), then Answered (waiting on the session), then Closed (collapsed). */
+  :root {
+    --bg: #f2f4f7;
+    --surface: #ffffff;
+    --fg: #18202c;
+    --muted: #596476;
+    --line: #dbe0e8;
+    --accent: #2a5b88;
+    --accent-ink: #ffffff;
+    --accent-soft: #e2ebf4;
+    --wait: #9c5410;
+    --wait-soft: #faeedf;
+    --ok: #2b6f4c;
+    --ok-soft: #e0f1e7;
+    --off: #737d8d;
+    --off-soft: #eaedf1;
+    --code-bg: #edf0f4;
+    --danger: #a33a32;
+    --font-display: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --bg: #10141a;
+      --surface: #19202a;
+      --fg: #e3e7ed;
+      --muted: #9ba5b4;
+      --line: #2a3340;
+      --accent: #80b1e0;
+      --accent-ink: #0d1520;
+      --accent-soft: #1d2a39;
+      --wait: #e8a45c;
+      --wait-soft: #33261a;
+      --ok: #6cc596;
+      --ok-soft: #172e20;
+      --off: #8b94a2;
+      --off-soft: #222932;
+      --code-bg: #11171f;
+      --danger: #ef8a80;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme='dark'] {
+    --bg: #10141a;
+    --surface: #19202a;
+    --fg: #e3e7ed;
+    --muted: #9ba5b4;
+    --line: #2a3340;
+    --accent: #80b1e0;
+    --accent-ink: #0d1520;
+    --accent-soft: #1d2a39;
+    --wait: #e8a45c;
+    --wait-soft: #33261a;
+    --ok: #6cc596;
+    --ok-soft: #172e20;
+    --off: #8b94a2;
+    --off-soft: #222932;
+    --code-bg: #11171f;
+    --danger: #ef8a80;
+    color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding-block: 28px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.15;
+    margin: 0;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .tally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tally span {
+    font-size: 13px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--off-soft);
+    color: var(--muted);
+  }
+  .tally .t-wait {
+    background: var(--wait-soft);
+    color: var(--wait);
+    font-weight: 600;
+  }
+  .tally .t-ok {
+    background: var(--ok-soft);
+    color: var(--ok);
+    font-weight: 600;
+  }
+  .sync {
+    font-size: 12.5px;
+    color: var(--muted);
+    min-height: 1em;
+  }
+  .sync.warn {
+    color: var(--wait);
+  }
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 0;
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  h2 .n {
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  .proj {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .proj-name {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 17px;
+    margin: 4px 0 0;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .proj-name .n {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+  }
+  .ask {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .ask.is-answered {
+    border-left: 4px solid var(--ok);
+  }
+  .ask.is-open {
+    border-left: 4px solid var(--wait);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .chip {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .chip.k-approval {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+  .chip.k-account {
+    background: var(--wait-soft);
+    color: var(--wait);
+  }
+  .chip.k-fyi {
+    background: var(--off-soft);
+    color: var(--off);
+  }
+  .q {
+    font-size: 16.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  .ctx {
+    color: var(--fg);
+    font-size: 14.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 65ch;
+  }
+  .ctx p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  a {
+    color: var(--accent);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 13.5px;
+  }
+  .links a {
+    overflow-wrap: anywhere;
+  }
+  .from {
+    font-size: 12.5px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .from code,
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .cmd {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--code-bg);
+  }
+  .cmd pre {
+    margin: 0;
+    padding: 8px 10px;
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .cmd button {
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+  }
+  ol.steps {
+    margin: 0;
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14.5px;
+  }
+  ol.steps li {
+    overflow-wrap: anywhere;
+  }
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 1px dashed var(--line);
+    padding-top: 12px;
+  }
+  .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  button {
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--fg);
+  }
+  button:hover {
+    border-color: var(--accent);
+  }
+  button:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button[disabled] {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .opt {
+    text-align: left;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .opt[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .opt .rec {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-left: 6px;
+    opacity: 0.8;
+  }
+  textarea {
+    font: inherit;
+    font-size: 14.5px;
+    width: 100%;
+    min-height: 64px;
+    resize: vertical;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--muted);
+    padding-inline: 6px;
+  }
+  .ghost:hover {
+    color: var(--danger);
+    border-color: transparent;
+  }
+  .spacer {
+    flex: 1;
+  }
+  .answer {
+    background: var(--ok-soft);
+    border-radius: 6px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14.5px;
+  }
+  .answer .lbl {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ok);
+  }
+  .answer p {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .empty {
+    background: var(--surface);
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    padding: 18px;
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+  .empty strong {
+    color: var(--fg);
+  }
+  details.closed > summary {
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .clist {
+    display: flex;
+    flex-direction: column;
+    margin-top: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .citem {
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .citem:first-child {
+    border-top: 0;
+  }
+  .citem .q {
+    font-size: 14.5px;
+    font-weight: 500;
+  }
+  .st {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .st-done {
+    color: var(--ok);
+  }
+  .st-withdrawn {
+    color: var(--off);
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--fg);
+    color: var(--bg);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    max-width: calc(100% - 32px);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+  }
+  .ro {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .people {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .people button {
+    font-size: 13.5px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .people button[aria-pressed='true'] {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--bg);
+  }
+  .people button .c {
+    opacity: 0.7;
+    margin-left: 4px;
+  }
+  .chip.blocking {
+    background: var(--danger);
+    color: var(--surface);
+  }
+  .chip.ahead {
+    background: var(--off-soft);
+    color: var(--muted);
+  }
+  .chip.who {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--fg);
+  }
+  .ask.is-open.is-ahead {
+    border-left-color: var(--line);
+  }
+  .assumed {
+    font-size: 13.5px;
+    color: var(--muted);
+    background: var(--bg);
+    border-radius: 6px;
+    padding: 6px 10px;
+    overflow-wrap: anywhere;
+  }
+  .assumed strong {
+    color: var(--fg);
+  }
+  .sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin: -6px 0 0;
+  }
+  @media (max-width: 480px) {
+    h1 {
+      font-size: 24px;
+    }
+    .ask {
+      padding: 14px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button {
+      transition:
+        background-color 0.12s,
+        border-color 0.12s;
+    }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1 id="h1">Waiting on you</h1>
+    <div class="people" id="people" role="group" aria-label="Show asks for" hidden></div>
+    <div class="tally" id="tally"><span>Loading asks…</span></div>
+    <div class="sync" id="sync" role="status"></div>
+  </header>
+  <main id="main" style="display: flex; flex-direction: column; gap: 32px">
+    <div class="empty">
+      <strong>Asks from your agent sessions show up here.</strong> Each session adds a row with the
+      waiting-on-you skill when it needs a decision, an approval or an account action from you.
+      Answer here and the session reads it the next time it checks.
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+  (function () {
+    'use strict';
+    var COLL = 'asks';
+    var KIND = {
+      decision: 'Decision',
+      approval: 'Approval',
+      account: 'Account action',
+      fyi: 'FYI',
+    };
+    var rows = [];
+    var loaded = false;
+    var db = null;
+    var canWrite = true;
+    var drafts = {}; // id -> {option, text, editing}
+    var busy = {}; // id -> true while a write is in flight
+    var closedLimit = 30;
+    var myId = null; // viewer's opaque id, recorded as answered_by
+    var BELL = 'host:wou-bell'; // local MCP server that mails the asking session (desktop app only)
+    var mcp = null;
+    // "absent": not reachable here. "maybe": listed, which before consent only echoes the manifest.
+    // "ready": connected, or a ring has worked. The manual button shows only when ready.
+    var bell = 'absent';
+    var ringing = {}; // id -> true while a ring is in flight
+    var PKEY = 'asks.person';
+    var person = 'All';
+    try {
+      person = localStorage.getItem(PKEY) || 'All';
+    } catch (e) {}
+
+    function personOf(r) {
+      return str(r.d['for']).trim() || 'You';
+    } // unnamed rows are the page owner's
+    function isBlocking(r) {
+      return r.d.blocking !== false;
+    } // missing = blocking (the safe reading)
+    function assumedOf(r) {
+      return str(r.d.assumed).trim() || str(r.d.recommended).trim();
+    }
+    function setPerson(p) {
+      person = p;
+      try {
+        localStorage.setItem(PKEY, p);
+      } catch (e) {}
+      render();
+    }
+
+    function h(tag, props) {
+      var el = document.createElement(tag);
+      if (props)
+        Object.keys(props).forEach(function (k) {
+          var v = props[k];
+          if (v == null || v === false) return;
+          if (k === 'class') el.className = v;
+          else if (k === 'text') el.textContent = v;
+          else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+          else el.setAttribute(k, v === true ? '' : v);
+        });
+      for (var i = 2; i < arguments.length; i++) append(el, arguments[i]);
+      return el;
+    }
+    function append(el, c) {
+      if (c == null || c === false) return;
+      if (Array.isArray(c)) {
+        c.forEach(function (x) {
+          append(el, x);
+        });
+        return;
+      }
+      el.append(c.nodeType ? c : document.createTextNode(String(c)));
+    }
+    function str(v) {
+      return typeof v === 'string' ? v : v == null ? '' : String(v);
+    }
+    function safeUrl(u) {
+      u = str(u).trim();
+      return /^https?:\/\//i.test(u) ? u : null;
+    }
+    function linkify(text) {
+      var frag = document.createDocumentFragment();
+      var re = /https?:\/\/[^\s<>()"']+[^\s<>()"'.,;:!?]/g,
+        last = 0,
+        m;
+      while ((m = re.exec(text))) {
+        frag.append(text.slice(last, m.index));
+        frag.append(h('a', { href: m[0], target: '_blank', rel: 'noopener noreferrer' }, m[0]));
+        last = m.index + m[0].length;
+      }
+      frag.append(text.slice(last));
+      return frag;
+    }
+    function ts(v) {
+      var t = Date.parse(str(v));
+      return isNaN(t) ? 0 : t;
+    }
+    function ago(v) {
+      var t = ts(v);
+      if (!t) return '';
+      var s = Math.max(0, (Date.now() - t) / 1000);
+      if (s < 60) return 'just now';
+      if (s < 3600) return Math.floor(s / 60) + ' min ago';
+      if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+      var d = Math.floor(s / 86400);
+      if (d < 14) return d + (d === 1 ? ' day ago' : ' days ago');
+      return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+    function fullDate(v) {
+      var t = ts(v);
+      return t ? new Date(t).toLocaleString() : '';
+    }
+
+    var toastTimer = null;
+    function toast(msg) {
+      var el = document.getElementById('toast');
+      el.textContent = msg;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.hidden = true;
+      }, 4200);
+    }
+
+    function draft(id) {
+      return drafts[id] || (drafts[id] = { option: null, text: '', editing: false });
+    }
+
+    async function write(id, patch, okMsg) {
+      if (!db || busy[id]) return false;
+      var saved = false;
+      busy[id] = true;
+      render();
+      patch.updated_at = new Date().toISOString();
+      try {
+        await db.collection(COLL).doc(id).update(patch);
+        delete drafts[id];
+        saved = true;
+        toast(okMsg);
+      } catch (e) {
+        var code = e && e.code;
+        if (code === 'invalid_argument') {
+          canWrite = false;
+          toast(
+            "This page is read-only for you. Ask the page's owner for edit access to answer here.",
+          );
+        } else if (code === 'unavailable')
+          toast("Couldn't reach the store. Your answer is still in the box; try Send again.");
+        else
+          toast(
+            "Couldn't save: " +
+              ((e && e.message) || 'unknown error') +
+              '. Your answer is still in the box.',
+          );
+      } finally {
+        delete busy[id];
+        render();
+      }
+      return saved;
+    }
+
+    // The doorbell. It carries only the row's id; the session reads the answer from the store.
+    function replyTo(r) {
+      var a = str(r.d.reply_to).trim();
+      return /^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){1,2}$/.test(a) ? a : null;
+    }
+    function rung(r) {
+      return ts(r.d.notified_at) >= ts(r.d.answered_at) && ts(r.d.notified_at) > 0;
+    }
+    async function ring(r) {
+      var to = replyTo(r);
+      if (!to || !mcp || bell === 'absent' || ringing[r.id]) return;
+      ringing[r.id] = true;
+      render();
+      try {
+        // Stamp the time before ringing, so an answer changed meanwhile still counts as not rung.
+        var at = new Date().toISOString();
+        await mcp.callTool(BELL, 'ring', { to: to, ask_id: r.id });
+        bell = 'ready';
+        toast('Saved, and the session was rung.');
+        try {
+          await db.collection(COLL).doc(r.id).update({ notified_at: at });
+        } catch (e2) {}
+      } catch (e) {
+        var code = e && e.code;
+        if (code === 'server_not_connected') bell = 'absent';
+        toast(
+          code === 'cancelled'
+            ? "Saved. You declined the ring, so the session wasn't woken."
+            : "Saved. Couldn't ring the session (" +
+                (code || 'error') +
+                '); it sees the answer the next time it checks.',
+        );
+      } finally {
+        delete ringing[r.id];
+        render();
+      }
+    }
+
+    function sendAnswer(r) {
+      var d = draft(r.id);
+      var text = d.text.trim();
+      if (!d.option && !text) {
+        toast('Pick an option or type an answer first.');
+        return;
+      }
+      var patch = {
+        status: 'answered',
+        answer_option: d.option || null,
+        answer_text: text,
+        answered_at: new Date().toISOString(),
+      };
+      if (myId) patch.answered_by = myId;
+      write(r.id, patch, 'Answer saved. The session sees it the next time it checks.').then(
+        function (ok) {
+          if (ok) ring(r);
+        },
+      );
+    }
+    function notNeeded(r) {
+      var d = draft(r.id);
+      var patch = {
+        status: 'withdrawn',
+        closed_by: str(r.d['for']).trim() || 'person',
+        closed_at: new Date().toISOString(),
+        answer_text: d.text.trim(),
+      };
+      if (myId) patch.answered_by = myId;
+      write(r.id, patch, 'Marked not needed.').then(function (ok) {
+        if (ok) ring(r);
+      });
+    }
+
+    function quickOptions(r) {
+      var k = r.d.kind;
+      var opts = Array.isArray(r.d.options) ? r.d.options.map(str).filter(Boolean) : [];
+      if (opts.length) return opts;
+      if (k === 'approval') return ['Approved', 'Not yet'];
+      if (k === 'account') return ['Done', "Can't do it yet"];
+      if (k === 'fyi') return ['Seen'];
+      return [];
+    }
+
+    function answerForm(r) {
+      var d = draft(r.id);
+      if (!canWrite)
+        return h('div', { class: 'ro' }, 'Read-only: you can see this ask but not answer it.');
+      var opts = quickOptions(r);
+      var ahead = !isBlocking(r);
+      var rec = ahead ? assumedOf(r) : str(r.d.recommended);
+      var recLabel = ahead ? "session's default" : 'recommended';
+      var optWrap = opts.length
+        ? h(
+            'div',
+            { class: 'opts', role: 'group', 'aria-label': 'Options' },
+            opts.map(function (o, i) {
+              return h(
+                'button',
+                {
+                  class: 'opt',
+                  type: 'button',
+                  id: 'o-' + r.id + '-' + i,
+                  'aria-pressed': d.option === o ? 'true' : 'false',
+                  onclick: function (ev) {
+                    d.option = d.option === o ? null : o;
+                    var btns = ev.currentTarget.parentNode.querySelectorAll('.opt');
+                    btns.forEach(function (b, j) {
+                      b.setAttribute('aria-pressed', opts[j] === d.option ? 'true' : 'false');
+                    });
+                  },
+                },
+                o,
+                rec && rec === o ? h('span', { class: 'rec' }, recLabel) : null,
+              );
+            }),
+          )
+        : null;
+      var ta = h('textarea', {
+        id: 't-' + r.id,
+        rows: 2,
+        placeholder: opts.length ? 'Add a note (optional)' : 'Your answer',
+        oninput: function (ev) {
+          d.text = ev.target.value;
+        },
+      });
+      ta.value = d.text;
+      var b = !!busy[r.id];
+      return h(
+        'div',
+        { class: 'form' },
+        optWrap,
+        ta,
+        h(
+          'div',
+          { class: 'row' },
+          h(
+            'button',
+            {
+              class: 'primary',
+              type: 'button',
+              disabled: b,
+              onclick: function () {
+                sendAnswer(r);
+              },
+            },
+            b ? 'Saving…' : 'Send answer',
+          ),
+          d.editing
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  disabled: b,
+                  onclick: function () {
+                    d.editing = false;
+                    render();
+                  },
+                },
+                'Cancel',
+              )
+            : null,
+          h('span', { class: 'spacer' }),
+          h(
+            'button',
+            {
+              class: 'ghost',
+              type: 'button',
+              disabled: b,
+              title: 'Close this ask without answering it',
+              onclick: function () {
+                notNeeded(r);
+              },
+            },
+            'Not needed',
+          ),
+        ),
+      );
+    }
+
+    function card(r, showWho) {
+      var x = r.d,
+        k = KIND[x.kind] ? x.kind : 'decision';
+      var answered = x.status === 'answered';
+      var d = draft(r.id);
+      var blocking = isBlocking(r);
+      var assumed = assumedOf(r);
+      var differs =
+        answered && !blocking && assumed && x.answer_option && str(x.answer_option) !== assumed;
+      var ctx = str(x.context)
+        .split(/\n\s*\n/)
+        .filter(function (p) {
+          return p.trim();
+        })
+        .map(function (p) {
+          return h('p', null, linkify(p.trim()));
+        });
+      var links = Array.isArray(x.links)
+        ? x.links
+            .map(function (l) {
+              var u = safeUrl(l && l.url);
+              if (!u) return null;
+              return h(
+                'a',
+                { href: u, target: '_blank', rel: 'noopener noreferrer' },
+                str(l.label) || u,
+              );
+            })
+            .filter(Boolean)
+        : [];
+      var cmd = str(x.command).trim();
+      var steps = Array.isArray(x.steps) ? x.steps.map(str).filter(Boolean) : [];
+      var sUrl = safeUrl(x.session_url);
+      var who = str(x.session_title) || 'a session';
+      var from = h(
+        'div',
+        { class: 'from' },
+        'Asked by ',
+        sUrl
+          ? h('a', { href: sUrl, target: '_blank', rel: 'noopener noreferrer' }, who)
+          : h('strong', null, who),
+        x.session_id ? [' · ', h('code', null, str(x.session_id))] : null,
+        x.reply_to ? [' · mailbox ', h('code', null, str(x.reply_to))] : null,
+      );
+
+      return h(
+        'article',
+        {
+          class: 'ask ' + (answered ? 'is-answered' : 'is-open') + (blocking ? '' : ' is-ahead'),
+          id: 'a-' + r.id,
+        },
+        h(
+          'div',
+          { class: 'meta' },
+          blocking
+            ? h(
+                'span',
+                {
+                  class: 'chip blocking',
+                  title: 'The session has stopped this line of work until you answer',
+                },
+                'Blocking',
+              )
+            : h(
+                'span',
+                {
+                  class: 'chip ahead',
+                  title:
+                    'The session went ahead with a default and will change course if you answer differently',
+                },
+                'Going ahead',
+              ),
+          h('span', { class: 'chip k-' + k }, KIND[k]),
+          showWho ? h('span', { class: 'chip who' }, 'For ' + personOf(r)) : null,
+          answered
+            ? null
+            : h('span', { title: fullDate(x.created_at) }, 'asked ' + ago(x.created_at)),
+          answered ? h('span', null, h('strong', null, str(x.project) || 'No project')) : null,
+        ),
+        h('p', { class: 'q' }, str(x.question) || '(no question given)'),
+        !blocking
+          ? h(
+              'div',
+              { class: 'assumed' },
+              assumed
+                ? [
+                    'Meanwhile the session is going with ',
+                    h('strong', null, assumed),
+                    '. Answer only if you want something else.',
+                  ]
+                : 'The session is carrying on meanwhile. Answer when you can.',
+            )
+          : null,
+        ctx.length ? h('div', { class: 'ctx' }, ctx) : null,
+        links.length ? h('div', { class: 'links' }, links) : null,
+        cmd
+          ? h(
+              'div',
+              { class: 'cmd' },
+              h('pre', null, cmd),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  onclick: function () {
+                    try {
+                      navigator.clipboard.writeText(cmd).then(
+                        function () {
+                          toast('Copied.');
+                        },
+                        function () {
+                          toast('Copy blocked. Select the command and copy it.');
+                        },
+                      );
+                    } catch (e) {
+                      toast('Copy blocked. Select the command and copy it.');
+                    }
+                  },
+                },
+                'Copy',
+              ),
+            )
+          : null,
+        steps.length
+          ? h(
+              'ol',
+              { class: 'steps' },
+              steps.map(function (s) {
+                return h('li', null, linkify(s));
+              }),
+            )
+          : null,
+        from,
+        answered
+          ? h(
+              'div',
+              { class: 'answer' },
+              h(
+                'span',
+                { class: 'lbl' },
+                'Answer · ' +
+                  ago(x.answered_at) +
+                  ' · waiting for the session' +
+                  (differs ? ' to change course' : '') +
+                  (rung(r) ? ' · rung ' + ago(x.notified_at) : ''),
+              ),
+              x.answer_option ? h('p', null, h('strong', null, str(x.answer_option))) : null,
+              x.answer_text ? h('p', null, linkify(str(x.answer_text))) : null,
+            )
+          : null,
+        answered && !d.editing && canWrite
+          ? h(
+              'div',
+              { class: 'row' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  onclick: function () {
+                    d.editing = true;
+                    d.option = x.answer_option || null;
+                    d.text = str(x.answer_text);
+                    render();
+                  },
+                },
+                'Change answer',
+              ),
+              bell === 'ready' && replyTo(r) && !rung(r)
+                ? h(
+                    'button',
+                    {
+                      type: 'button',
+                      disabled: !!ringing[r.id],
+                      onclick: function () {
+                        ring(r);
+                      },
+                    },
+                    ringing[r.id] ? 'Ringing…' : 'Ring the session',
+                  )
+                : null,
+            )
+          : null,
+        !answered || d.editing ? answerForm(r) : null,
+      );
+    }
+
+    function render() {
+      var main = document.getElementById('main');
+      var act = document.activeElement,
+        actId = act && act.id,
+        s0 = act && act.selectionStart,
+        s1 = act && act.selectionEnd;
+
+      // Person filter, built from the rows. Counts are open asks per person.
+      var openCount = {};
+      rows.forEach(function (r) {
+        var p = personOf(r);
+        if (!(p in openCount)) openCount[p] = 0;
+        if (r.d.status === 'open' || !r.d.status) openCount[p]++;
+      });
+      var people = Object.keys(openCount).sort(function (a, b) {
+        return a === 'You' ? -1 : b === 'You' ? 1 : a.localeCompare(b);
+      });
+      var view = person !== 'All' && !(person in openCount) && loaded ? 'All' : person;
+      var pe = document.getElementById('people');
+      pe.hidden = people.length < 2 && view === 'All';
+      var allOpen = people.reduce(function (s, p) {
+        return s + openCount[p];
+      }, 0);
+      pe.replaceChildren.apply(
+        pe,
+        [['All', allOpen]]
+          .concat(
+            people.map(function (p) {
+              return [p, openCount[p]];
+            }),
+          )
+          .map(function (pc) {
+            return h(
+              'button',
+              {
+                type: 'button',
+                id: 'p-' + pc[0].replace(/[^A-Za-z0-9_-]/g, '_'),
+                'aria-pressed': view === pc[0] ? 'true' : 'false',
+                onclick: function () {
+                  setPerson(pc[0]);
+                },
+              },
+              pc[0],
+              h('span', { class: 'c' }, String(pc[1])),
+            );
+          }),
+      );
+      document.getElementById('h1').textContent =
+        view === 'All' ? 'Waiting on you' : 'Waiting on ' + view;
+      var showWho = view === 'All' && people.length > 1;
+      var mine =
+        view === 'All'
+          ? rows
+          : rows.filter(function (r) {
+              return personOf(r) === view;
+            });
+
+      var open = mine.filter(function (r) {
+        return r.d.status === 'open' || !r.d.status;
+      });
+      var answered = mine.filter(function (r) {
+        return r.d.status === 'answered';
+      });
+      var closed = mine.filter(function (r) {
+        return r.d.status === 'done' || r.d.status === 'withdrawn';
+      });
+      var blockingOpen = open.filter(isBlocking);
+      var aheadOpen = open.filter(function (r) {
+        return !isBlocking(r);
+      });
+
+      var tally = document.getElementById('tally');
+      tally.replaceChildren(
+        h(
+          'span',
+          { class: blockingOpen.length ? 't-wait' : null },
+          blockingOpen.length + ' blocking',
+        ),
+        h('span', null, aheadOpen.length + ' going ahead'),
+        h(
+          'span',
+          { class: answered.length ? 't-ok' : null },
+          answered.length + ' answered, waiting on sessions',
+        ),
+        h('span', null, closed.length + ' closed'),
+      );
+
+      function byProject(list, into) {
+        var groups = {};
+        list.forEach(function (r) {
+          var p = str(r.d.project) || 'No project';
+          (groups[p] = groups[p] || []).push(r);
+        });
+        Object.keys(groups)
+          .sort(function (a, b) {
+            return groups[b].length - groups[a].length || a.localeCompare(b);
+          })
+          .forEach(function (p) {
+            var l = groups[p].sort(function (a, b) {
+              return ts(a.d.created_at) - ts(b.d.created_at);
+            });
+            into.append(
+              h(
+                'div',
+                { class: 'proj' },
+                h('h3', { class: 'proj-name' }, p, h('span', { class: 'n' }, String(l.length))),
+                l.map(function (r) {
+                  return card(r, showWho);
+                }),
+              ),
+            );
+          });
+      }
+
+      var out = [];
+      var sOpen = h(
+        'section',
+        { 'aria-labelledby': 'h-open' },
+        h(
+          'h2',
+          { id: 'h-open' },
+          'Blocking',
+          h('span', { class: 'n' }, String(blockingOpen.length)),
+        ),
+        h('p', { class: 'sub' }, 'The session has stopped that work until you answer.'),
+      );
+      if (!blockingOpen.length) {
+        sOpen.append(
+          h(
+            'div',
+            { class: 'empty' },
+            loaded
+              ? [
+                  h(
+                    'strong',
+                    null,
+                    'Nothing is blocked on ' + (view === 'All' ? 'anyone' : view) + '.',
+                  ),
+                  aheadOpen.length
+                    ? ' The asks below can wait.'
+                    : ' New asks from your sessions land here, grouped by project.',
+                ]
+              : [
+                  h('strong', null, 'Loading asks…'),
+                  ' Asks from your agent sessions show up here, grouped by project.',
+                ],
+          ),
+        );
+      }
+      byProject(blockingOpen, sOpen);
+      out.push(sOpen);
+
+      if (aheadOpen.length) {
+        var sAhead = h(
+          'section',
+          { 'aria-labelledby': 'h-ahead' },
+          h(
+            'h2',
+            { id: 'h-ahead' },
+            'Going ahead with a default',
+            h('span', { class: 'n' }, String(aheadOpen.length)),
+          ),
+          h(
+            'p',
+            { class: 'sub' },
+            'The session went ahead with its default and changes course if you answer differently.',
+          ),
+        );
+        byProject(aheadOpen, sAhead);
+        out.push(sAhead);
+      }
+
+      if (answered.length) {
+        answered.sort(function (a, b) {
+          return ts(b.d.answered_at) - ts(a.d.answered_at);
+        });
+        out.push(
+          h(
+            'section',
+            { 'aria-labelledby': 'h-ans' },
+            h(
+              'h2',
+              { id: 'h-ans' },
+              "Answered, session hasn't acted yet",
+              h('span', { class: 'n' }, String(answered.length)),
+            ),
+            answered.map(function (r) {
+              return card(r, showWho);
+            }),
+          ),
+        );
+      }
+
+      if (closed.length) {
+        closed.sort(function (a, b) {
+          return ts(b.d.closed_at || b.d.updated_at) - ts(a.d.closed_at || a.d.updated_at);
+        });
+        var det = h(
+          'details',
+          { class: 'closed', id: 'closed' },
+          h('summary', null, 'Show closed (' + closed.length + ')'),
+          h(
+            'div',
+            { class: 'clist' },
+            closed.slice(0, closedLimit).map(function (r) {
+              var x = r.d;
+              var ans = [str(x.answer_option), str(x.answer_text)].filter(Boolean).join(': ');
+              return h(
+                'div',
+                { class: 'citem' },
+                h(
+                  'div',
+                  { class: 'meta' },
+                  h(
+                    'span',
+                    { class: 'st st-' + x.status },
+                    x.status === 'done' ? 'Done' : 'Withdrawn',
+                  ),
+                  h('span', null, str(x.project) || 'No project'),
+                  h(
+                    'span',
+                    { title: fullDate(x.closed_at || x.updated_at) },
+                    ago(x.closed_at || x.updated_at),
+                  ),
+                ),
+                h('p', { class: 'q' }, str(x.question)),
+                ans ? h('div', { class: 'from' }, 'Answer: ', ans) : null,
+                x.resolution
+                  ? h('div', { class: 'from' }, 'Outcome: ', linkify(str(x.resolution)))
+                  : null,
+              );
+            }),
+          ),
+          closed.length > closedLimit
+            ? h(
+                'div',
+                { class: 'row', style: 'margin-top:10px' },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    onclick: function () {
+                      closedLimit += 30;
+                      render();
+                    },
+                  },
+                  'Show more',
+                ),
+              )
+            : null,
+        );
+        var prev = document.getElementById('closed');
+        if (prev && prev.open) det.open = true;
+        out.push(det);
+      }
+
+      main.replaceChildren.apply(main, out);
+      if (actId) {
+        var again = document.getElementById(actId);
+        if (again) {
+          again.focus();
+          try {
+            if (s0 != null) again.setSelectionRange(s0, s1);
+          } catch (e) {}
+        }
+      }
+    }
+
+    function setSync(msg, warn) {
+      var el = document.getElementById('sync');
+      el.textContent = msg;
+      el.className = 'sync' + (warn ? ' warn' : '');
+    }
+
+    async function start() {
+      render();
+      if (!window.claude || !window.claude.use) {
+        setSync('Open this page on claude.ai to see and answer asks.', true);
+        return;
+      }
+      db = await window.claude.use('db');
+      if (!db) {
+        setSync(
+          "The asks store isn't available in this view. Open the page on claude.ai, signed in.",
+          true,
+        );
+        return;
+      }
+      try {
+        var user = await window.claude.use('user');
+        if (user) {
+          var c = await user.can('data.write');
+          if (c === false) canWrite = false;
+          try {
+            myId = (await user.id()) || null;
+          } catch (e2) {}
+        }
+      } catch (e) {}
+      window.claude
+        .use('mcp')
+        .then(async function (m) {
+          mcp = m;
+          if (!m) return;
+          var l = await m.listTools(BELL);
+          var s = (l.servers || []).find(function (x) {
+            return x.server === BELL;
+          });
+          bell = !s
+            ? 'absent'
+            : s.authStatus === 'connected' && (s.tools || []).length
+              ? 'ready'
+              : 'maybe';
+          render();
+        })
+        .catch(function () {});
+      var timer = setTimeout(function () {
+        setSync(
+          loaded
+            ? "Can't reach the store right now; this may be out of date."
+            : "Can't reach the asks store yet. It keeps trying.",
+          true,
+        );
+      }, 10000);
+      db.collection(COLL).onSnapshot(
+        function (snap) {
+          rows = snap.docs
+            .filter(function (s) {
+              return s.exists;
+            })
+            .map(function (s) {
+              return { id: s.id, d: s.data() || {} };
+            });
+          if (!snap.metadata.fromCache) {
+            loaded = true;
+            clearTimeout(timer);
+            setSync('');
+          }
+          render();
+        },
+        function (e) {
+          clearTimeout(timer);
+          setSync(
+            'Lost the connection to the asks store (' +
+              ((e && e.code) || 'error') +
+              '). Reload the page to reconnect.',
+            true,
+          );
+        },
+      );
+    }
+    start();
+    setInterval(function () {
+      if (loaded && !document.activeElement.matches('textarea')) render();
+    }, 60000);
+  })();
+</script>
