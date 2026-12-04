@@ -3,7 +3,7 @@
 
   install-desktop.py --check    report only: exit 0 set up (or not applicable), 1 needs setup,
                                 2 set up but the installed copy differs from this one
-  install-desktop.py --refresh  copy this wou-bell.mjs over the installed copy; touches nothing
+  install-desktop.py --refresh  copy the plugin's dist/wou-bell.mjs over the installed copy; touches nothing
                                 else (no app config, no quitting), so a session may run it
   install-desktop.py            wait for the app to quit, install the copy, add the entry,
                                 reopen the app
@@ -23,7 +23,10 @@ H = os.path.expanduser("~")
 TEST = os.environ.get("CLAUDE_DESKTOP_CONFIG")
 CONFIG = TEST or H + "/Library/Application Support/Claude/claude_desktop_config.json"
 APP = "/Applications/Claude.app"
-SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wou-bell.mjs")
+# The built bell (plugins/waiting-on-you/dist/wou-bell.mjs, bundled from src/bell.ts by
+# scripts/build.mjs): this file is in skills/waiting-on-you/bell/, three levels below the plugin.
+SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "dist", "wou-bell.mjs")
+SRC = os.path.normpath(SRC)
 DATA = os.environ.get("XDG_DATA_HOME") or H + "/.local/share"
 BELL = os.path.join(DATA, "waiting-on-you", "wou-bell.mjs")
 # Stable locations only: an fnm/nvm shell path on PATH disappears with its shell.

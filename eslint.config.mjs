@@ -11,6 +11,7 @@ export default defineConfig(
     ignores: [
       'adapters/claude-code/dist/**',
       'adapters/claude-code/.claude-plugin/types/**',
+      'plugins/waiting-on-you/dist/**',
       'node_modules/**',
     ],
   },

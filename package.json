@@ -33,7 +33,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --import tsx --test --test-concurrency=1 test/*.test.ts",
-    "test:unit": "node --import tsx --test --test-concurrency=1 test/agents.test.ts test/golden.test.ts test/hook.test.ts test/launcher.test.ts test/snapshot.test.ts test/transport.test.ts test/ui-server.test.ts test/unit.test.ts",
+    "test:unit": "node --import tsx --test --test-concurrency=1 test/agents.test.ts test/golden.test.ts test/hook.test.ts test/launcher.test.ts test/snapshot.test.ts test/transport.test.ts test/ui-server.test.ts test/unit.test.ts test/wou-plugin.test.ts",
     "test:plugin": "node scripts/plugin-module.mjs test",
     "prepare": "node scripts/install-hooks.mjs"
   },
