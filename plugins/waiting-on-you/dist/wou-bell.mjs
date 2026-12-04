@@ -195,6 +195,9 @@ function fail(reason) {
     structuredContent: { sent: false, reason }
   };
 }
+function unexpected(e) {
+  return fail(`wou-bell failed: ${e instanceof Error ? e.message : String(e)}`);
+}
 function sent(result) {
   const structuredContent = { sent: true, ...result };
   return {
@@ -225,7 +228,10 @@ async function ringSocket(wakeId, askId) {
   } catch (e) {
     const code = errCode(e);
     if (code === "ENOENT" || code === "ECONNREFUSED") {
-      fs2.rmSync(reg.file, { force: true });
+      try {
+        fs2.rmSync(reg.file, { force: true });
+      } catch {
+      }
       return `session ${wakeId} is not running on this Mac (${code}; its registration was removed)`;
     }
     return `could not post to session ${wakeId}'s inbox socket (${code})`;
@@ -344,7 +350,7 @@ async function handle(line) {
           id,
           error: { code: -32602, message: `unknown tool ${String(params?.name)}` }
         });
-      return write({ id, result: await ring(params.arguments) });
+      return write({ id, result: await ring(params.arguments).catch(unexpected) });
     default:
       return write({
         id,

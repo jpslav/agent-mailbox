@@ -146,6 +146,11 @@ function fail(reason: string): ToolResult {
   };
 }
 
+/** A ring that threw (a bug, or an unexpected file system error) still answers the call. */
+function unexpected(e: unknown): ToolResult {
+  return fail(`wou-bell failed: ${e instanceof Error ? e.message : String(e)}`);
+}
+
 function sent(result: Record<string, unknown>): ToolResult {
   const structuredContent = { sent: true, ...result };
   return {
@@ -182,7 +187,11 @@ async function ringSocket(wakeId: string, askId: string): Promise<string | null>
     const code = errCode(e);
     if (code === 'ENOENT' || code === 'ECONNREFUSED') {
       // The session is gone: its socket file is missing or nobody listens on it.
-      fs.rmSync(reg.file, { force: true });
+      try {
+        fs.rmSync(reg.file, { force: true });
+      } catch {
+        // Left for the session-end hook; the ring still reports why it did not reach the session.
+      }
       return `session ${wakeId} is not running on this Mac (${code}; its registration was removed)`;
     }
     return `could not post to session ${wakeId}'s inbox socket (${code})`;
@@ -323,7 +332,7 @@ async function handle(line: string): Promise<void> {
           id,
           error: { code: -32602, message: `unknown tool ${String(params?.name)}` },
         });
-      return write({ id, result: await ring(params.arguments) });
+      return write({ id, result: await ring(params.arguments).catch(unexpected) });
     default:
       return write({
         id,
