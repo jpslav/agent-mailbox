@@ -1,0 +1,16 @@
+{
+  "description": "Waiting on you: remind each session that asks for the person go on their pinned page",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}\"/hooks/session-start.md",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

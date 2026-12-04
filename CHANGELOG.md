@@ -12,6 +12,12 @@ treat them as approximate.
 
 ## [Unreleased]
 
+### Added
+- A second plugin in the marketplace, `waiting-on-you` (its own version, 1.0.0): one pinned
+  "Waiting on you" page per claude.ai account where sessions post what they need from the person
+  and read the answers, and an optional desktop-app doorbell that wakes the asking session through
+  the mailbox. See `plugins/waiting-on-you/README.md`. The mailbox plugin itself is unchanged.
+
 ## [0.10.0] - 2026-10-19
 
 ### Added
