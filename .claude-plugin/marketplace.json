@@ -15,7 +15,7 @@
     {
       "name": "waiting-on-you",
       "source": "./plugins/waiting-on-you",
-      "description": "A pinned page per claude.ai account where sessions post what they need from you and you answer in place; with agent-mailbox, answering wakes the asking session",
+      "description": "A pinned page per claude.ai account where sessions post what they need from you and you answer in place; answering in the desktop app can wake the asking session",
       "category": "productivity",
       "tags": ["asks", "approvals", "multi-session"]
     }
