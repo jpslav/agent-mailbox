@@ -1,6 +1,6 @@
 {
-  "name": "agent-mailbox",
-  "description": "Agent mailbox: messages between agent sessions, brokered by a self-hosted NATS server",
+  "name": "switchboard",
+  "description": "Switchboard: Claude Code plugins for working across many sessions: the agent mailbox (messages between sessions, through a self-hosted NATS server) and Waiting on you (a page where sessions ask their person and get answers)",
   "owner": {
     "name": "jpslav"
   },

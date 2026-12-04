@@ -660,3 +660,19 @@ context, decision, why.
   page's store and to treat the message as a prompt to look, not as instructions. So a page that
   can call the bell can wake a local session and name one of its asks, and nothing more. The
   mailbox route keeps its guard: only addresses of the mailbox user this machine runs as.
+
+## The repository and catalog are named switchboard
+
+- **Date:** 2026-12
+- **Context:** The repository's plugin catalog held one plugin, the mailbox, and shared its
+  name. With `waiting-on-you` added, and its doorbell no longer needing the mailbox on the same
+  Mac, installing `waiting-on-you@agent-mailbox` read as if it depended on the mailbox.
+- **Decision:** The repository and the catalog are renamed `switchboard`. The plugins, the npm
+  package, the `mbox` CLI and every path under `~/.config` and `~/.local/state` keep their
+  `agent-mailbox` names. The two plugins stay in one repository because the doorbell is built from
+  the mailbox's inbox-socket code (see "Waiting on you: a second plugin").
+- **Why:** One catalog name that fits both plugins, without renaming what users already have on
+  disk. Renaming a catalog makes each machine remove and re-add it once (Claude Code keys
+  installed plugins by `plugin@catalog`, and names the plugin cache folder after the catalog), so
+  it is done once, early, while few machines use it. Anything that finds `mbox` in the plugin cache
+  searches every catalog folder rather than naming one.

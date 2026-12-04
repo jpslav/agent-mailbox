@@ -70,7 +70,7 @@ dependency bumps that change `dist/`, minor for features, major for breaking cha
    output must show the new version:
 
    ```sh
-   claude plugin marketplace update agent-mailbox && claude plugin update agent-mailbox@agent-mailbox
+   claude plugin marketplace update switchboard && claude plugin update agent-mailbox@switchboard
    ```
 
    Then confirm what is actually **installed**, not just what the repo says. Claude Code runs the
@@ -79,7 +79,7 @@ dependency bumps that change `dist/`, minor for features, major for breaking cha
    after a newer one was on `main`):
 
    ```sh
-   claude plugin list | grep -A2 'agent-mailbox@agent-mailbox'   # Version: must be X.Y.Z
+   claude plugin list | grep -A2 'agent-mailbox@switchboard'   # Version: must be X.Y.Z
    ```
 
    Then confirm the running delivery daemon was taken over. A running daemon keeps the version it
@@ -97,8 +97,8 @@ dependency bumps that change `dist/`, minor for features, major for breaking cha
    log shows `did not exit within 20 s; terminating it`, the old daemon did not hand over
    gracefully: note it in the release and check the log around it for lost or repeated mail.
 
-   If the plugin is not installed on this machine: `claude plugin marketplace add jpslav/agent-mailbox`
-   then `claude plugin install agent-mailbox@agent-mailbox`. If the new version does not show,
+   If the plugin is not installed on this machine: `claude plugin marketplace add jpslav/switchboard`
+   then `claude plugin install agent-mailbox@switchboard`. If the new version does not show,
    check that all three files really carry it on `main` and that the marketplace has refreshed.
 
 9. Run the `live-test` skill when the release changes delivery, hooks or the inbox-socket code.

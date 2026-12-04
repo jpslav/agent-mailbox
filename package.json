@@ -8,11 +8,11 @@
   "author": "jpslav",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jpslav/agent-mailbox.git"
+    "url": "git+https://github.com/jpslav/switchboard.git"
   },
-  "homepage": "https://github.com/jpslav/agent-mailbox#readme",
+  "homepage": "https://github.com/jpslav/switchboard#readme",
   "bugs": {
-    "url": "https://github.com/jpslav/agent-mailbox/issues"
+    "url": "https://github.com/jpslav/switchboard/issues"
   },
   "files": [
     "src",

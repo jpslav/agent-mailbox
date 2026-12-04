@@ -12,6 +12,14 @@ treat them as approximate.
 
 ## [Unreleased]
 
+### Changed
+- The repository and its plugin catalog are renamed from `agent-mailbox` to `switchboard`
+  (`jpslav/switchboard`; the old URL redirects). The plugins keep their names, so installs are now
+  `agent-mailbox@switchboard` and `waiting-on-you@switchboard`. Existing installs move once:
+  README.md, "Moving from the agent-mailbox catalog".
+
+## [0.10.1] - 2026-12-04
+
 ### Added
 - A second plugin in the marketplace, `waiting-on-you` (its own version, 1.0.0): one pinned
   "Waiting on you" page per claude.ai account where sessions post what they need from the person
