@@ -27,7 +27,7 @@ treat them as approximate.
 ### Changed
 - The inbox-socket writer (`src/agents/claude-inbox.ts`) takes an optional framing for writers
   other than the mailbox. What the mailbox sends is unchanged, byte for byte, but its bundle was
-  rebuilt.
+  rebuilt, so the mailbox plugin's version moves to 0.10.1.
 
 ## [0.10.0] - 2026-10-19
 
