@@ -1,5 +1,9 @@
 # agent-mailbox: the maintainer's handbook
 
+This repository is published as **switchboard** (`jpslav/switchboard`, renamed from
+`jpslav/agent-mailbox` on 2026-12-04), a plugin catalog of the same name holding the mailbox and
+the `waiting-on-you` plugin. Most of this handbook is about the mailbox.
+
 A mailbox for AI agent sessions: `mbox` (Node CLI) lets sessions on different machines or of
 different people send each other short text messages through a NATS JetStream server. Claude Code
 is the only supported agent today. README.md is the user documentation; read it before changing
@@ -163,7 +167,7 @@ the ruleset (a `needs-owner` change).
 Use the `release` skill: bump the three versions together, update CHANGELOG.md, build, ship the
 change via the `ship-change` flow, then tag the merge commit `vX.Y.Z`, push the tag, create the
 GitHub release from the changelog, and verify with `claude plugin marketplace update
-agent-mailbox && claude plugin update agent-mailbox@agent-mailbox`. A release is a version bump
+switchboard && claude plugin update agent-mailbox@switchboard`. A release is a version bump
 that has been merged; do not merge a bump you do not intend to ship.
 
 ## Dependencies and Dependabot

@@ -1,5 +1,10 @@
 # agent-mailbox
 
+> This repository is **switchboard**: a Claude Code plugin catalog with two plugins, the agent
+> mailbox (this README) and [Waiting on you](plugins/waiting-on-you/README.md). It was called
+> agent-mailbox until 2026-12-04; to move an existing install, see
+> [Moving from the agent-mailbox catalog](#moving-from-the-agent-mailbox-catalog).
+
 A mailbox for agent sessions. Sessions (yours, on other machines, or a coworker's) send each
 other short text messages; incoming mail shows up in the receiving session on its own, even when
 that session is idle (in the Claude Code terminal and in the Claude desktop app): a small local
@@ -392,8 +397,8 @@ nvm (`$NVM_DIR`, default `~/.nvm`), so a hook with a minimal `PATH` still finds 
 macOS and Linux; native Windows is not supported.
 
 ```sh
-claude plugin marketplace add jpslav/agent-mailbox           # or a local checkout path
-claude plugin install agent-mailbox@agent-mailbox
+claude plugin marketplace add jpslav/switchboard             # or a local checkout path
+claude plugin install agent-mailbox@switchboard
 printf '%s\n' '<password>' | mbox setup --servers nats://100.x.y.z:4222 --user <name> --password-stdin
 mbox doctor
 ```
@@ -417,6 +422,27 @@ machine"), `AGENT_MAILBOX_SERVERS` (comma-separated), `AGENT_MAILBOX_USER`,
 `mbox doctor` checks: connect and authenticate, JetStream account access, your stream, a test
 message to yourself read back, the broadcast stream, presence write/read, and that another user's
 stream is **not** readable (a permission error is reported as `ok`).
+
+### Moving from the agent-mailbox catalog
+
+The catalog was renamed from `agent-mailbox` to `switchboard` on 2026-12-04, with the repository
+(`jpslav/agent-mailbox` now redirects to `jpslav/switchboard`). The plugins keep their names, so
+only the part after `@` changes. An install that has not moved keeps working and updating under
+the old name, so move each machine when convenient, once:
+
+```sh
+claude plugin marketplace remove agent-mailbox     # also uninstalls its plugins
+claude plugin marketplace add jpslav/switchboard
+claude plugin install agent-mailbox@switchboard
+claude plugin install waiting-on-you@switchboard   # if you use it
+```
+
+Then restart Claude Code. Your mailbox config, state and registrations are untouched (they live
+under `~/.config` and `~/.local/state`, not in the plugin). If `~/.claude/settings.json` sets the
+band (`pluginConfigs`), rename its key from `agent-mailbox@agent-mailbox` to
+`agent-mailbox@switchboard`. Scripts that look for `mbox` in Claude Code's plugin cache should
+search `~/.claude/plugins/cache/*/agent-mailbox/<version>/bin/mbox`, since the cache folder is named
+after the catalog.
 
 ## 3. Adding a coworker
 
@@ -480,7 +506,7 @@ to the old address stays on the server for the old user.
 pinned page per claude.ai account where sessions post the questions only their person can answer,
 and an optional doorbell that wakes the asking session when it is answered: directly on the same
 Mac, or through the mailbox from another machine.
-Install it with `claude plugin install waiting-on-you@agent-mailbox`; its
+Install it with `claude plugin install waiting-on-you@switchboard`; its
 [README](plugins/waiting-on-you/README.md) has the details.
 
 ## 4. How sessions use it
@@ -697,7 +723,7 @@ whose sender's address does not belong to its verified user is shown as "Unverif
 with no reply field.
 
 **The band above the prompt** is off by default. Turn on the plugin's `band` option ("Mailbox
-band above the prompt": a row in `/config`, or `"pluginConfigs": {"agent-mailbox@agent-mailbox":
+band above the prompt": a row in `/config`, or `"pluginConfigs": {"agent-mailbox@switchboard":
 {"options": {"band": true}}}` in `~/.claude/settings.json`) for a one-line strip with the address,
 how many conversations await this session, mail of the last two hours, the number of peers, and
 Open and Copy buttons. While it is on, the snapshot is refreshed with the panel closed too (every

@@ -27,8 +27,8 @@ work up.
 ## Install
 
 ```sh
-claude plugin marketplace add jpslav/agent-mailbox
-claude plugin install waiting-on-you@agent-mailbox
+claude plugin marketplace add jpslav/switchboard
+claude plugin install waiting-on-you@switchboard
 ```
 
 The first session that needs the page creates it, pins it, and says where it is. Nothing else is
