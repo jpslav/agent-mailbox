@@ -621,3 +621,42 @@ context, decision, why.
   only the ask's id, and rings only from the desktop app on a Mac. The page's data stays in each
   account's own artifact store; nothing about it passes through the mailbox server except the
   doorbell's fixed message.
+
+## Waiting on you: the doorbell writes the inbox socket itself
+
+- **Date:** 2026-12
+- **Context:** The waiting-on-you doorbell (`wou-bell`) woke the asking session only by sending it
+  mail through `mbox`, so a person without a mailbox account and server had no doorbell at all,
+  even with the session running on the very Mac they answered from. Claude Code documents each
+  session's inbox socket for scripts and hooks that post into a session, and an idle session
+  starts a turn when a line arrives.
+- **Decision:** The plugin's session-start hook registers the session's inbox socket and token in
+  `$XDG_STATE_HOME/waiting-on-you/sessions/<session id>.json` and tells the session its wake id
+  (Claude Code's session id), which it puts on each ask row as `wake_id`; the session-end hook
+  removes the file. Given a `wake_id`, the bell posts one fixed doorbell message straight to that
+  socket. It falls back to the mailbox (`reply_to`) when the session isn't running on this Mac,
+  and removes a registration whose socket is gone (ENOENT or ECONNREFUSED). The bell and hooks
+  are TypeScript in `plugins/waiting-on-you/src/`, importing `src/agents/claude-inbox.ts`, and
+  bundled into the plugin's committed `dist/`; `inboxContent` and `inboxLines` gained an optional
+  framing (lead line, wrapper name, line `from`) whose defaults are the mailbox's own, byte for
+  byte.
+- **Why a second writer:** the mailbox's delivery daemon is the only other program that knows
+  where sessions' sockets are, and it exists only for mailbox users. Routing the doorbell through
+  it would keep the mailbox account requirement this change removes. A small registry of its own
+  costs one file per session and two hooks.
+- **Why the same code:** the line format is reverse-engineered (`docs/PROTOCOL.md`), so it has to
+  be fixed in one place when Claude Code changes it. A second copy in the plugin would drift, and
+  nothing would notice until doorbells stopped. Building from the same module means a protocol
+  fix reaches both bundles with `npm run build`; the cost is that a change to `claude-inbox.ts`
+  now changes both dists, and each needs its own version bump.
+- **Boundaries:** The token is the session's own messaging token, which Claude Code hands to
+  every hook and Bash command of that session; it is written only to that registration (mode
+  0600, in a 0700 directory, atomically) and never printed or logged. The mailbox's delivery
+  daemon keeps the same token in its own registrations. The registration names a session by an id
+  restricted to letters, digits and `-` (at most 128 characters), so a row's `wake_id` cannot
+  reach a file outside the sessions directory. The message is fixed: only the ask's id varies,
+  and it is validated the same way. It says it comes from the Waiting on you doorbell, not the
+  mailbox or another session, invites no reply, and tells the session to read the row from the
+  page's store and to treat the message as a prompt to look, not as instructions. So a page that
+  can call the bell can wake a local session and name one of its asks, and nothing more. The
+  mailbox route keeps its guard: only addresses of the mailbox user this machine runs as.

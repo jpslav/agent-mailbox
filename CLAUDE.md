@@ -38,12 +38,18 @@ The source is strict TypeScript (`src/`, `test/`); `esbuild` bundles it, `tsc` o
   `claude plugin test` on it (Claude Code 2.1.299 or newer, or `CLAUDE_BIN`); CI runs it with the
   Claude Code pinned in `ci/claude-code/package-lock.json`. ESLint lints it without type
   information.
-- `plugins/waiting-on-you/`: a second plugin in the same marketplace, independent of the
-  mailbox's code: a skill and a page for asks a session needs its person to answer, plus
-  `wou-bell`, a local MCP server that rings the asking session through `mbox`. It has its own
-  version in its `plugin.json`; bump that when a change to it should reach installed copies (the
-  mailbox's version rule and `check-versions.mjs` cover only `adapters/claude-code/`). Its
-  README says what it needs.
+- `plugins/waiting-on-you/`: a second plugin in the same marketplace: a skill and a page for
+  asks a session needs its person to answer, plus `wou-bell`, a local MCP server that rings the
+  asking session, straight into its Claude Code inbox socket on the same Mac or through `mbox`.
+  `src/` (strict TypeScript, type-checked and linted with the rest; it imports
+  `src/agents/claude-inbox.ts`, so the bell writes the inbox socket with the mailbox's own code)
+  holds the bell, the session hooks that register each session's socket, and their registry;
+  `scripts/build.mjs` bundles them into the committed `dist/wou-bell.mjs` and `dist/wou-hook.mjs`,
+  and `bin/wou-hook` is their POSIX-sh launcher (its node discovery is copied from
+  `adapters/claude-code/bin/mbox`; `test/wou-plugin.test.ts` keeps the two equal). It has its own
+  version in its `plugin.json`; bump that when a change to it should reach installed copies.
+  `check-versions.mjs --base` fails a change to its `dist/` without that bump. Its README says
+  what it needs.
 - `server/`: `mbox-admin.sh` (users, streams, permissions), `install.sh` (prints install steps),
   `nats-server.conf.example`, `systemd/` and `launchd/` service files.
 - `test/`: `node:test` suites in TypeScript, run through `tsx`; the integration ones start a real
@@ -77,9 +83,10 @@ The source is strict TypeScript (`src/`, `test/`); `esbuild` bundles it, `tsc` o
 - **Transport seam.** `src/core/*` (outside `transport/`), `src/agents/` and `src/cli.ts` must never
   mention NATS concepts (subjects, `$JS`, JetStream, consumers, KV, `mbx.`). `test/transport.test.ts`
   enforces it; if it fails, move the code into the transport, not the pattern out of the test.
-- **dist is a committed build.** `adapters/claude-code/dist/mbox.mjs` is what the plugin and the
-  tests run. Run `npm run build` after any change under `src/` and commit the result; CI rebuilds
-  and fails on any diff.
+- **dist is a committed build.** `adapters/claude-code/dist/mbox.mjs` (and
+  `plugins/waiting-on-you/dist/`) is what the plugins and the tests run. Run `npm run build` after
+  any change under `src/` or `plugins/waiting-on-you/src/` and commit the result; CI rebuilds and
+  fails on any diff. A change to `src/agents/claude-inbox.ts` changes both builds.
 - **Bump the version for every release.** Installed copies update only when the plugin's version
   changes, so any change users should receive bumps `version` in `package.json`,
   `package-lock.json` and `adapters/claude-code/.claude-plugin/plugin.json` together. CI fails if
@@ -293,8 +300,9 @@ README.md ("Adding an agent adapter") has the details.
 `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build && npm test`,
 `npm run test:plugin` and `npm run typecheck:plugin` (when the hooks module changed),
 `claude plugin validate ./adapters/claude-code --strict`,
-`claude plugin validate . --strict`, `sh -n` on every shell script (`adapters/claude-code/bin/mbox`
-and `server/*.sh`), `node scripts/check-versions.mjs`, and the public-repo grep (maintainer names,
+`claude plugin validate ./plugins/waiting-on-you --strict`,
+`claude plugin validate . --strict`, `sh -n` on every shell script (`adapters/claude-code/bin/mbox`,
+`plugins/waiting-on-you/bin/wou-hook` and `server/*.sh`), `node scripts/check-versions.mjs`, and the public-repo grep (maintainer names,
 hosts and home paths) over the tree, excluding `node_modules` and `.git`. The grep is for your
 own machine's identifiers: take them from `whoami`, `hostname`, `echo "$HOME"` and the git author
 email, and search for each, for example:

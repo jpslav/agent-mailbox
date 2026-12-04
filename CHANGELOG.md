@@ -17,6 +17,17 @@ treat them as approximate.
   "Waiting on you" page per claude.ai account where sessions post what they need from the person
   and read the answers, and an optional desktop-app doorbell that wakes the asking session through
   the mailbox. See `plugins/waiting-on-you/README.md`. The mailbox plugin itself is unchanged.
+- `waiting-on-you` 1.1.0: the doorbell wakes a session on the same Mac straight through its
+  Claude Code inbox socket, with no mailbox account needed. Its session hooks register each
+  session's socket (owner-only, under `$XDG_STATE_HOME/waiting-on-you/sessions/`) and give the
+  session a wake id for its ask rows (`wake_id`); the mailbox (`reply_to`) remains the route for
+  sessions on other machines. Run `install-desktop.py --refresh` (a session does it for you when
+  `--check` reports the installed bell is out of date), then restart the desktop app.
+
+### Changed
+- The inbox-socket writer (`src/agents/claude-inbox.ts`) takes an optional framing for writers
+  other than the mailbox. What the mailbox sends is unchanged, byte for byte, but its bundle was
+  rebuilt.
 
 ## [0.10.0] - 2026-10-19
 
