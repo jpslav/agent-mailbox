@@ -38,6 +38,12 @@ The source is strict TypeScript (`src/`, `test/`); `esbuild` bundles it, `tsc` o
   `claude plugin test` on it (Claude Code 2.1.299 or newer, or `CLAUDE_BIN`); CI runs it with the
   Claude Code pinned in `ci/claude-code/package-lock.json`. ESLint lints it without type
   information.
+- `plugins/waiting-on-you/`: a second plugin in the same marketplace, independent of the
+  mailbox's code: a skill and a page for asks a session needs its person to answer, plus
+  `wou-bell`, a local MCP server that rings the asking session through `mbox`. It has its own
+  version in its `plugin.json`; bump that when a change to it should reach installed copies (the
+  mailbox's version rule and `check-versions.mjs` cover only `adapters/claude-code/`). Its
+  README says what it needs.
 - `server/`: `mbox-admin.sh` (users, streams, permissions), `install.sh` (prints install steps),
   `nats-server.conf.example`, `systemd/` and `launchd/` service files.
 - `test/`: `node:test` suites in TypeScript, run through `tsx`; the integration ones start a real

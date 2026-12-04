@@ -598,3 +598,26 @@ context, decision, why.
   event, which an organization-managed Claude Code does not pass to plugins a person installs.
   With sharing off, the title the session-start hook publishes stays visible until the next
   prompt.
+
+## Waiting on you: a second plugin in this marketplace, not part of the mailbox plugin
+
+- **Date:** 2026-12
+- **Context:** A personal skill kept a pinned "Waiting on you" page per claude.ai account, where
+  sessions post what they need from their person and read the answers. Its doorbell, a local MCP
+  server the page calls from the desktop app, wakes the asking session by sending it mail through
+  `mbox`. Coworkers wanted it, and a loose skill folder has no install or update path.
+- **Decision:** It ships as its own plugin, `plugins/waiting-on-you/`, listed in this repo's
+  marketplace beside `agent-mailbox`, with its own version. The page and skill work without the
+  mailbox; only the doorbell needs it. The doorbell's installer copies the server to
+  `$XDG_DATA_HOME/waiting-on-you/` (default `~/.local/share`) and points the desktop app's config
+  there, not into the plugin cache.
+- **Why:** The doorbell already depends on `mbox`, and people who have the mailbox get this from
+  the marketplace they already added. A separate plugin keeps it optional and keeps its releases
+  off the mailbox's version line, so a page change never forces a mailbox release. The plugin
+  cache path changes with every version, so a config entry pointing into it would break at the
+  next update; the stable copy survives updates and is refreshed by the installer's `--refresh`,
+  which touches nothing else.
+- **Limits:** The doorbell mails only addresses of the mailbox user the machine runs as, carries
+  only the ask's id, and rings only from the desktop app on a Mac. The page's data stays in each
+  account's own artifact store; nothing about it passes through the mailbox server except the
+  doorbell's fixed message.

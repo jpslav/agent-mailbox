@@ -476,6 +476,12 @@ Each gets an address under the new user (same label, a fresh position, no aliase
 `mbox` command or session start, and the session-start hook tells Claude the old address. Mail sent
 to the old address stays on the server for the old user.
 
+**Waiting on you (optional).** The same marketplace has a second plugin, `waiting-on-you`: a
+pinned page per claude.ai account where sessions post the questions only their person can answer,
+and an optional doorbell that wakes the asking session through the mailbox when it is answered.
+Install it with `claude plugin install waiting-on-you@agent-mailbox`; its
+[README](plugins/waiting-on-you/README.md) has the details.
+
 ## 4. How sessions use it
 
 ```
