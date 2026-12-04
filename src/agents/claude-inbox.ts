@@ -9,6 +9,10 @@
 // terminated, at most MAX_LINE_CHARS long. The content is the mail wrapped as a
 // <cross-session-message from-name="<sender>"> element WITHOUT a `from` attribute (SendMessage
 // cannot reach a mailbox address), and no permission mode, chain or hop is ever asserted.
+//
+// A second writer uses the same code: the waiting-on-you plugin's doorbell (plugins/waiting-on-you/
+// src/bell.ts) posts one fixed message with its own lead text and sender name (`InboxFraming`).
+// The defaults are the mailbox's, byte for byte (test/golden.test.ts).
 import net from 'node:net';
 import type { DeliveryCapability, DeliveryMeta, Endpoint, Env } from '../core/types.js';
 
@@ -45,6 +49,24 @@ export function endpointFromEnv(env: Env): InboxEndpoint | null {
   return { kind: ENDPOINT_KIND, path: p, token };
 }
 
+/** The first line of every mailbox delivery: who is writing, and how to reply. */
+export const MAILBOX_LEAD =
+  "Agent mailbox delivery (the mbox CLI, not Claude Code's own cross-session messaging). " +
+  'Reply with `mbox send <from> --re <id> "<text>"`; SendMessage cannot reach mailbox addresses.';
+
+/**
+ * How a writer other than the mailbox frames its message. Every field is optional; the defaults
+ * are the mailbox's own framing.
+ */
+export interface InboxFraming {
+  /** The first line of the content (default MAILBOX_LEAD). */
+  lead?: string;
+  /** The wrapper's `from-name` (default: senderName(senders)). */
+  name?: string;
+  /** The user line's `from` (default `mbox:<name>`). */
+  from?: string;
+}
+
 /** The sender name for a batch: the one sender's address, else a neutral name. */
 export function senderName(senders: readonly string[] = []): string {
   const [only] = senders;
@@ -54,12 +76,12 @@ export function senderName(senders: readonly string[] = []): string {
 /** The message text Claude sees: mail blocks wrapped as one cross-session message. */
 export function inboxContent(
   text: string,
-  { senders = [] }: { senders?: readonly string[] } = {},
+  {
+    senders = [],
+    lead = MAILBOX_LEAD,
+    name = senderName(senders),
+  }: { senders?: readonly string[] } & Pick<InboxFraming, 'lead' | 'name'> = {},
 ): string {
-  const name = senderName(senders);
-  const lead =
-    "Agent mailbox delivery (the mbox CLI, not Claude Code's own cross-session messaging). " +
-    'Reply with `mbox send <from> --re <id> "<text>"`; SendMessage cannot reach mailbox addresses.';
   // A body must not close the wrapper early (Claude Code escapes it the same way, "<\/...").
   const body = `${lead}\n${String(text).replace(/\n+$/, '')}`.replace(
     new RegExp(`<(?=/${TAG})`, 'gi'),
@@ -81,12 +103,14 @@ export function inboxLines(
   endpoint: Endpoint,
   text: string,
   meta: Partial<DeliveryMeta> = {},
+  framing: InboxFraming = {},
 ): string {
-  const content = inboxContent(text, meta);
+  const name = framing.name ?? senderName(meta.senders);
+  const content = inboxContent(text, { senders: meta.senders, lead: framing.lead, name });
   const msg: InboxUserLine = {
     type: 'user',
     message: { role: 'user', content },
-    from: `mbox:${senderName(meta.senders)}`,
+    from: framing.from ?? `mbox:${name}`,
   };
   if (meta.sid) msg.session_id = meta.sid; // Claude Code drops it if the session changed (e.g. /clear)
   const line = JSON.stringify(msg) + '\n';
