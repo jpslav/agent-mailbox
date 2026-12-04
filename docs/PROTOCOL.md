@@ -10,6 +10,19 @@ details a maintainer needs when something changes or breaks.
 Code: `src/agents/claude-inbox.ts` (the writer), `FakeInbox` in `test/helpers.ts` (the test
 stand-in). Keep all three in step with this file.
 
+Two programs write to the socket, both through `claude-inbox.ts`: the mailbox's delivery daemon
+(`mbox deliverd`), and the waiting-on-you plugin's doorbell (`plugins/waiting-on-you/src/bell.ts`,
+bundled into that plugin's `dist/wou-bell.mjs`). The doorbell finds a session's socket in a
+registration its own session-start hook writes (`$XDG_STATE_HOME/waiting-on-you/sessions/<Claude
+Code session id>.json`, mode 0600, holding the path and the token) and sends one fixed message,
+framed with its own lead line and names: `from-name="waiting-on-you-doorbell"` on the wrapper and
+`from: "wou-bell:waiting-on-you"` on the line, with `session_id` set to the registered session's
+id. It uses the same auth line, wrapper, escaping and connection handling as the mailbox, and like
+it asserts no permission mode, chain or hop. A
+change to the line format therefore reaches both: rebuild both bundles (`npm run build`), and
+check `test/wou-plugin.test.ts` as well as the golden tests. See DECISIONS.md, "Waiting on you:
+the doorbell writes the inbox socket itself".
+
 ### What is documented
 
 Claude Code documents the socket at https://code.claude.com/docs/en/cross-session-messaging
@@ -125,7 +138,8 @@ Run the `live-test` skill (`.claude/skills/live-test/SKILL.md`): two real sessio
 server count 1 to 40 over the mailbox (the full length: a protocol check always runs in full). Pass criteria are in that skill. `test/deliverd.test.ts`
 only proves the daemon against `FakeInbox`; it cannot detect a change in Claude Code. After a
 confirmed change, update `claude-inbox.ts`, `FakeInbox`, this file, and DECISIONS.md if the
-delivery design changes. Protocol changes are `needs-owner` changes.
+delivery design changes, and rebuild both bundles that carry the writer (`adapters/claude-code/dist/`
+and `plugins/waiting-on-you/dist/`, with a version bump for each). Protocol changes are `needs-owner` changes.
 
 ## 2. Mailbox protocol on NATS (owned)
 

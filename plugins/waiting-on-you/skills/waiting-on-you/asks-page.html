@@ -585,7 +585,9 @@
     var busy = {}; // id -> true while a write is in flight
     var closedLimit = 30;
     var myId = null; // viewer's opaque id, recorded as answered_by
-    var BELL = 'host:wou-bell'; // local MCP server that mails the asking session (desktop app only)
+    // Local MCP server that wakes the asking session (desktop app only): through its inbox socket
+    // on this Mac (the row's wake_id), else by mailing its reply_to.
+    var BELL = 'host:wou-bell';
     var mcp = null;
     // "absent": not reachable here. "maybe": listed, which before consent only echoes the manifest.
     // "ready": connected, or a ring has worked. The manual button shows only when ready.
@@ -731,18 +733,32 @@
       var a = str(r.d.reply_to).trim();
       return /^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){1,2}$/.test(a) ? a : null;
     }
+    function wakeId(r) {
+      var w = str(r.d.wake_id).trim();
+      return /^[A-Za-z0-9-]{1,128}$/.test(w) ? w : null;
+    }
+    // What ring sends: the row's id, and whichever of wake_id and to the row has; null if neither.
+    function ringArgs(r) {
+      var w = wakeId(r),
+        to = replyTo(r);
+      if (!w && !to) return null;
+      var a = { ask_id: r.id };
+      if (w) a.wake_id = w;
+      if (to) a.to = to;
+      return a;
+    }
     function rung(r) {
       return ts(r.d.notified_at) >= ts(r.d.answered_at) && ts(r.d.notified_at) > 0;
     }
     async function ring(r) {
-      var to = replyTo(r);
-      if (!to || !mcp || bell === 'absent' || ringing[r.id]) return;
+      var args = ringArgs(r);
+      if (!args || !mcp || bell === 'absent' || ringing[r.id]) return;
       ringing[r.id] = true;
       render();
       try {
         // Stamp the time before ringing, so an answer changed meanwhile still counts as not rung.
         var at = new Date().toISOString();
-        await mcp.callTool(BELL, 'ring', { to: to, ask_id: r.id });
+        await mcp.callTool(BELL, 'ring', args);
         bell = 'ready';
         toast('Saved, and the session was rung.');
         try {
@@ -946,6 +962,7 @@
           ? h('a', { href: sUrl, target: '_blank', rel: 'noopener noreferrer' }, who)
           : h('strong', null, who),
         x.session_id ? [' · ', h('code', null, str(x.session_id))] : null,
+        x.wake_id ? [' · wake id ', h('code', null, str(x.wake_id))] : null,
         x.reply_to ? [' · mailbox ', h('code', null, str(x.reply_to))] : null,
       );
 
@@ -1071,7 +1088,7 @@
                 },
                 'Change answer',
               ),
-              bell === 'ready' && replyTo(r) && !rung(r)
+              bell === 'ready' && ringArgs(r) && !rung(r)
                 ? h(
                     'button',
                     {

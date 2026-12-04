@@ -18467,13 +18467,16 @@ function endpointFromEnv(env) {
   const token = typeof env.CLAUDE_CODE_MESSAGING_TOKEN === "string" && env.CLAUDE_CODE_MESSAGING_TOKEN ? env.CLAUDE_CODE_MESSAGING_TOKEN : null;
   return { kind: ENDPOINT_KIND, path: p, token };
 }
+var MAILBOX_LEAD = 'Agent mailbox delivery (the mbox CLI, not Claude Code\'s own cross-session messaging). Reply with `mbox send <from> --re <id> "<text>"`; SendMessage cannot reach mailbox addresses.';
 function senderName(senders = []) {
   const [only] = senders;
   return senders.length === 1 && only !== void 0 && ADDR_RE.test(only) ? only : "agent-mailbox";
 }
-function inboxContent(text, { senders = [] } = {}) {
-  const name = senderName(senders);
-  const lead = 'Agent mailbox delivery (the mbox CLI, not Claude Code\'s own cross-session messaging). Reply with `mbox send <from> --re <id> "<text>"`; SendMessage cannot reach mailbox addresses.';
+function inboxContent(text, {
+  senders = [],
+  lead = MAILBOX_LEAD,
+  name = senderName(senders)
+} = {}) {
   const body = `${lead}
 ${String(text).replace(/\n+$/, "")}`.replace(
     new RegExp(`<(?=/${TAG})`, "gi"),
@@ -18483,12 +18486,13 @@ ${String(text).replace(/\n+$/, "")}`.replace(
 ${body}
 </${TAG}>`;
 }
-function inboxLines(endpoint, text, meta = {}) {
-  const content = inboxContent(text, meta);
+function inboxLines(endpoint, text, meta = {}, framing = {}) {
+  const name = framing.name ?? senderName(meta.senders);
+  const content = inboxContent(text, { senders: meta.senders, lead: framing.lead, name });
   const msg = {
     type: "user",
     message: { role: "user", content },
-    from: `mbox:${senderName(meta.senders)}`
+    from: framing.from ?? `mbox:${name}`
   };
   if (meta.sid) msg.session_id = meta.sid;
   const line = JSON.stringify(msg) + "\n";
@@ -19423,7 +19427,7 @@ import fs7 from "node:fs";
 import path7 from "node:path";
 
 // src/core/version.ts
-var BUILD_VERSION = true ? "0.10.0" : "0.0.0-dev";
+var BUILD_VERSION = true ? "0.10.1" : "0.0.0-dev";
 function ownVersion(env = process.env) {
   return env.AGENT_MAILBOX_FAKE_VERSION || BUILD_VERSION;
 }

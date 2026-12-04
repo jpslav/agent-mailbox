@@ -1,12 +1,23 @@
 {
-  "description": "Waiting on you: remind each session that asks for the person go on their pinned page",
+  "description": "Waiting on you: remind each session that asks for the person go on their pinned page, and tell it its wake id; register its inbox socket for the doorbell, and remove that when the session ends",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "cat \"${CLAUDE_PLUGIN_ROOT}\"/hooks/session-start.md",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/bin/wou-hook session-start",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/bin/wou-hook session-end",
             "timeout": 5
           }
         ]

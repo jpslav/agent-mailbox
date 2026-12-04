@@ -478,7 +478,8 @@ to the old address stays on the server for the old user.
 
 **Waiting on you (optional).** The same marketplace has a second plugin, `waiting-on-you`: a
 pinned page per claude.ai account where sessions post the questions only their person can answer,
-and an optional doorbell that wakes the asking session through the mailbox when it is answered.
+and an optional doorbell that wakes the asking session when it is answered: directly on the same
+Mac, or through the mailbox from another machine.
 Install it with `claude plugin install waiting-on-you@agent-mailbox`; its
 [README](plugins/waiting-on-you/README.md) has the details.
 

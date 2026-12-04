@@ -97,7 +97,7 @@ jobs:
 
       - name: Shell syntax
         run: |
-          for f in adapters/claude-code/bin/mbox server/*.sh; do sh -n "$f"; done
+          for f in adapters/claude-code/bin/mbox plugins/waiting-on-you/bin/wou-hook server/*.sh; do sh -n "$f"; done
 
       - name: Formatting (Prettier)
         run: npm run format:check
@@ -125,8 +125,9 @@ jobs:
 
       - run: npm test
 
-      # The plugin ships dist/mbox.mjs as a committed build: it must match src/.
+      # The plugins ship committed builds (dist/mbox.mjs, and waiting-on-you's dist/): they must
+      # match their sources.
       - name: dist is up to date
         run: |
           npm run build
-          git diff --exit-code adapters/claude-code/dist
+          git diff --exit-code adapters/claude-code/dist plugins/waiting-on-you/dist
